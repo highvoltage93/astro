@@ -278,6 +278,7 @@ model ConsultationTemplate {
 }
 
 model SavedForecast {
+  clientReviews      ClientEventReview[]
   clientLinks        ClientMaterial[]
   id                 String   @id @default(cuid())
   ownerUserId        String
@@ -483,6 +484,7 @@ model ClientMaterial {
 }
 
 model ClientEvent {
+  reviews     ClientEventReview[]
   id          String @id
   clientId    String
   client      Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
@@ -497,4 +499,22 @@ model ClientEvent {
 
   @@index([clientId, date, id])
   @@map("client_events")
+}
+
+model ClientEventReview {
+  eventId       String
+  event         ClientEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  forecastId    String
+  forecast      SavedForecast @relation(fields: [forecastId], references: [id], onDelete: Cascade)
+  verdict       String
+  notes         String @default("")
+  windowDays    Int
+  timezone      String
+  eventRevision Int
+  revision      Int @default(1)
+  updatedAt     DateTime @updatedAt
+
+  @@id([eventId, forecastId])
+  @@index([forecastId])
+  @@map("client_event_reviews")
 }

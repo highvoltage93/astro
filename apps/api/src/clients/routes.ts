@@ -5,6 +5,7 @@ import { prisma } from "../prisma/client";
 import { clientInput, clientQuery, clientUpdate } from "./schema";
 import { registerClientMaterialRoutes } from "./materials";
 import { registerClientEventRoutes } from "./events";
+import { registerClientReviewRoutes } from "./reviews";
 
 export async function registerClientRoutes(app: FastifyInstance, deps = { database: prisma, authenticate: getOptionalAuthUser }) {
   await app.register(async (clients) => {
@@ -17,6 +18,7 @@ export async function registerClientRoutes(app: FastifyInstance, deps = { databa
     });
     await registerClientMaterialRoutes(clients, deps);
     await registerClientEventRoutes(clients, deps);
+    await registerClientReviewRoutes(clients, deps);
     clients.get("/", async (request, reply) => {
       const user = await deps.authenticate(request);
       if (!user || user.role !== "ADMIN") return reply.code(403).send({ message: "Доступ заборонено." });
