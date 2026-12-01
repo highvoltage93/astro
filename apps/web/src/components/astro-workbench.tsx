@@ -10,6 +10,7 @@ import { aspectKnowledgeSeed, pointKnowledgeSeed, knowledgeSeedHref, type Knowle
 import { DateTime } from "luxon";
 import { birthTimezoneOffsetHours, fixedTimezoneFromHours } from "@/lib/birth-timezone";
 import { ReturnPlaceSearch } from "@/components/return-place-search";
+import { CitySearchHelp } from "@/components/city-search-help";
 
 import {
   BookOpenText,
@@ -2207,7 +2208,7 @@ function NatalDataEditor({ initial, onApply, onClose }: {
       <Field label="Дата народження"><BirthDateInput value={draft.birthDate} onValueChange={value => update("birthDate", value)} /></Field>
       <Field label="Час народження"><BirthTimeInput required={draft.birthTimeKnown} disabled={!draft.birthTimeKnown} value={draft.birthTime} onValueChange={value => update("birthTime", value)} /></Field>
       <label className="flex items-center gap-2"><Checkbox checked={draft.birthTimeKnown} onCheckedChange={value => update("birthTimeKnown", value === true)} />Час відомий</label>
-      <div className="min-w-0 sm:col-span-2"><Field label="Місто"><ReturnPlaceSearch label="Місто карти" name={draft.birthplaceName} onPendingChange={setPendingPlace} onSelect={place => {
+      <div className="min-w-0 sm:col-span-2"><Field label="Місто" cityHelp><ReturnPlaceSearch label="Місто карти" name={draft.birthplaceName} onPendingChange={setPendingPlace} onSelect={place => {
         setAutomaticTimezone(place.timezone ?? "");
         setDraft(current => ({ ...current, birthplaceName: place.displayName, countryCode: place.countryCode ?? "", latitude: String(place.latitude), longitude: String(place.longitude),
           timezone: place.timezone || current.timezone })); setApplied(false);
@@ -2798,10 +2799,10 @@ function SavedChartsDrawer({
   );
 }
 
-function Field({ children, label }: { children: ReactNode; label: string }) {
+function Field({ children, label, cityHelp = false }: { children: ReactNode; label: string; cityHelp?: boolean }) {
   return (
     <div className="space-y-2">
-      <Label>{label}</Label>
+      {cityHelp ? <div className="flex items-center gap-1"><Label>{label}</Label><CitySearchHelp /></div> : <Label>{label}</Label>}
       {children}
     </div>
   );
@@ -2994,7 +2995,7 @@ function ForecastModuleCard({
         )}><CalendarDays className="h-4 w-4" />Сьогодні</Button>
 
         {showReturns ? <div className="space-y-2 border-t pt-3">
-          <Field label="Місце соляра">
+          <Field label="Місце соляра" cityHelp>
             <ReturnPlaceSearch key={`${returnLatitude}:${returnLongitude}:${returnPlaceName}`}
               name={returnPlaceName} onSelect={onReturnPlaceChange} onPendingChange={setReturnPlacePending} />
           </Field>
@@ -3006,7 +3007,7 @@ function ForecastModuleCard({
 
         {activeForecastView === "progression" ? <div className="flex items-end gap-2 border-t pt-3">
           <div className="min-w-0 flex-1">
-            <Field label="Локальна карта повільних прогресій">
+            <Field label="Локальна карта повільних прогресій" cityHelp>
               <ReturnPlaceSearch key={`${progressionPlaceReset}:${progressionLocation ? `${progressionLocation.latitude}:${progressionLocation.longitude}` : "birth"}`}
                 label="Місто локальної карти" name={progressionLocation?.name ?? ""}
                 onSelect={(place) => { onProgressionLocationChange(place); if (!place.timezone) setProgressionPlacePending(true); }} onPendingChange={setProgressionPlacePending} />

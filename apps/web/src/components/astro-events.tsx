@@ -9,6 +9,7 @@ import { BetaBadge } from "@/components/ui/beta-badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ReturnPlaceSearch } from "@/components/return-place-search";
+import { CitySearchHelp } from "@/components/city-search-help";
 import { AUTH_TOKEN_STORAGE_KEY } from "@/lib/auth-storage";
 import { planetLabelsUk, signLabelsUk } from "@/lib/astrology-labels";
 import { astroEventLabels, type AstroEventCategory, type AstroEventRow, type AstroEventsResult } from "@/lib/astro-events";
@@ -135,7 +136,7 @@ export function AstroEventsPage() {
           </div></div>
           <div className="grid grid-cols-2 gap-2"><label className="space-y-1 text-sm">Рік<Input type="number" min={1900} max={2100} required value={year} onChange={(event) => setYear(event.target.value)} /></label>
             <div className="space-y-1 text-sm"><span>Місяць</span><Select disabled={annual} value={month} onValueChange={setMonth}><SelectTrigger aria-label="Місяць"><SelectValue /></SelectTrigger><SelectContent>{Array.from({ length: 12 }, (_, index) => <SelectItem key={index} value={String(index + 1)}>{DateTime.utc(2026, index + 1, 1).setLocale("uk").toFormat("LLLL")}</SelectItem>)}</SelectContent></Select></div></div>
-          <div className="space-y-1 text-sm"><span>Місто</span><ReturnPlaceSearch name={place.name} label="Місто астроподій" onPendingChange={setPendingPlace} onSelect={(selected) => {
+          <div className="space-y-1 text-sm"><div className="flex items-center gap-1"><span>Місто</span><CitySearchHelp /></div><ReturnPlaceSearch name={place.name} label="Місто астроподій" onPendingChange={setPendingPlace} onSelect={(selected) => {
             setPlace({ name: selected.displayName, latitude: selected.latitude, longitude: selected.longitude }); setTimezone(selected.timezone ?? "");
           }} /></div>
           <label className="space-y-1 text-sm">Часовий пояс<Input value={timezone} required placeholder="Europe/Kyiv" onChange={(event) => setTimezone(event.target.value)} /></label>

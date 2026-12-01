@@ -24,6 +24,7 @@ import type { AuthUser, NatalPreviewPayload, PlaceSearchResult, SavedBirthProfil
 import { cn } from "@/lib/utils";
 import { birthTimezoneOffsetHours, fixedTimezoneFromHours } from "@/lib/birth-timezone";
 import { BirthDateInput, BirthTimeInput } from "@/components/birth-inputs";
+import { CitySearchHelp } from "@/components/city-search-help";
 
 type DashboardFormState = {
   displayName: string;
@@ -421,7 +422,7 @@ export function AstroDashboard() {
                     onValueChange={(value) => updateForm("birthTime", value)}
                   />
                 </DashboardField>
-                <DashboardField className="sm:col-span-2 lg:col-span-3" label="Місце">
+                <DashboardField className="sm:col-span-2 lg:col-span-3" label="Місце" cityHelp>
                   <div className="relative" ref={placeField}
                     onKeyDown={(event) => {
                       if (event.key === "Escape") {
@@ -655,15 +656,17 @@ function DashboardAccountMenu({
 function DashboardField({
   children,
   className,
-  label
+  label,
+  cityHelp = false
 }: {
   children: ReactNode;
   className?: string;
   label: string;
+  cityHelp?: boolean;
 }) {
   return (
     <div className={cn("space-y-2", className)}>
-      <Label>{label}</Label>
+      {cityHelp ? <div className="flex items-center gap-1"><Label>{label}</Label><CitySearchHelp /></div> : <Label>{label}</Label>}
       {children}
     </div>
   );
