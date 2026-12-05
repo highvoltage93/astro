@@ -8,9 +8,11 @@ import type { FastifyInstance } from "fastify";
 import { env } from "../config/env";
 import { forecastPreviewSchema, natalPreviewSchema, synastryPreviewSchema, transitPreviewSchema } from "./schemas";
 import { registerEventSearchRoutes } from "./event-search";
+import { registerRectificationRoutes } from "./rectification";
 
 export const registerChartRoutes = async (app: FastifyInstance): Promise<void> => {
   await registerEventSearchRoutes(app);
+  await registerRectificationRoutes(app);
   app.post("/charts/progression/calendar", async (request, reply) => {
     const parsed = forecastPreviewSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send({ code: "INVALID_PROGRESSION_CALENDAR_INPUT", issues: parsed.error.flatten() });

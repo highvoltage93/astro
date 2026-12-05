@@ -3656,7 +3656,7 @@ function ForecastEventDrawer({ event, onClose }: { event: ForecastTimelineEvent 
   );
 }
 
-function SecondaryProgressionPanel({ progression, onLoadCalendar }: { progression: SecondaryProgressionResult; onLoadCalendar: () => Promise<void> }) {
+export function SecondaryProgressionPanel({ progression, onLoadCalendar, calendarOnly = false }: { progression: SecondaryProgressionResult; onLoadCalendar: () => Promise<void>; calendarOnly?: boolean }) {
   const [calendarStatus, setCalendarStatus] = useState<"idle" | "loading" | "error">("idle");
   const [calendarError, setCalendarError] = useState<string | null>(null);
   const calendarPending = useRef(false);
@@ -3667,14 +3667,14 @@ function SecondaryProgressionPanel({ progression, onLoadCalendar }: { progressio
     catch (error) { setCalendarStatus("error"); setCalendarError(error instanceof Error ? error.message : "Помилка календаря."); }
     finally { calendarPending.current = false; }
   };
-  const displayTimezone = progression.location?.timezone ?? "UTC";
+  const displayTimezone = progression.location?.timezone ?? (calendarOnly ? progression.calendarTimezone ?? "Europe/Kyiv" : "UTC");
   const progressionMoment = (value: string) => formatSolarMoment(value, displayTimezone);
   const progressionGlyphs: Record<string, string> = { conjunction: "☌", sextile: "⚹", square: "□", trine: "△", opposition: "☍", semisextile: "⚺", quincunx: "⚻" };
   const formulaOperator = (type: string) => type === "conjunction" ? "±" : ["trine", "sextile", "semisextile"].includes(type) ? "+" : "−";
   const calendarDate = (value: string) => DateTime.fromISO(value, { setZone: true }).setZone(displayTimezone).toFormat("dd.MM.yyyy");
   const calendarPoint = (key: string) => key.startsWith("house-") ? houseRomanNumerals[Number(key.slice(6)) - 1] : planetGlyphs[key] ?? key;
   const calendarFormula = (key: string, formula?: string) => key.startsWith("house-") ? key.slice(6) : formula ?? "—";
-  const [view, setView] = useState<"aspects" | "calendar">("aspects");
+  const [view, setView] = useState<"aspects" | "calendar">(calendarOnly ? "calendar" : "aspects");
   const [pairFilter, setPairFilter] = useState("all");
   const progressedPoints = new Map((progression.progressedReferencePoints ?? progression.progressed.bodies).map((point) => [point.key, point]));
   const natalPoints = new Map(
@@ -3708,7 +3708,7 @@ function SecondaryProgressionPanel({ progression, onLoadCalendar }: { progressio
         <ForecastMetric label="Вік карти" value={`${progression.ageYears.toFixed(2)} р.`} />
       </div>
 
-      <ProgressionOverlayWheel progression={progression} />
+      {!calendarOnly ? <ProgressionOverlayWheel progression={progression} /> : null}
       <p className="text-sm text-muted-foreground">{progression.location?.name ?? "Місце народження"} · {displayTimezone}</p>
       <p className="text-xs text-muted-foreground">{progression.houseMethod === "uniform-mc-365-geocentric" ? "Повільні прогресії: ключ 365 діб; МС 1° за 365 діб; геоцентрична широта домів." : "Архівний метод прогресій. Перерахуйте прогноз для оновленого розрахунку домів."}</p>
 

@@ -26,6 +26,19 @@ import type { CalculationProfile, CalculationProfileConfig, CalculationProfilesR
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
+export type RectificationCandidate = { planet: string; birthDate: string; birthTime: string; offsetSeconds: number };
+export type RectificationResult = { candidates: RectificationCandidate[]; vronskyPlanet: string; eventDateTime: string; method: string };
+export type RectificationPayload = { natal: NatalPreviewPayload; sex: "female" | "male";
+  event: { date: string; time: string; timezone: string; latitude: number; longitude: number } };
+
+export async function requestRectification(payload: RectificationPayload): Promise<RectificationResult> {
+  const response = await fetch(`${API_URL}/charts/rectification`, {
+    method: "POST", headers: workHeaders(), body: JSON.stringify(payload)
+  });
+  if (!response.ok) throw await workError(response);
+  return response.json() as Promise<RectificationResult>;
+}
+
 export class AuthRequestError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, FileText, LayoutDashboard, NotebookPen, Orbit, ShieldCheck, Trophy, Users } from "lucide-react";
+import { CalendarDays, FileText, LayoutDashboard, NotebookPen, Orbit, ShieldCheck, Trophy, Users, TimerReset } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { getCurrentUser } from "@/lib/api";
 import { AUTH_TOKEN_STORAGE_KEY } from "@/lib/auth-storage";
@@ -16,6 +16,7 @@ import { MembershipAccess } from "./membership-access";
 const navigation = [
   { href: "/", label: "Дешборд", icon: LayoutDashboard },
   { href: "/workspace", label: "Робоча зона", icon: Orbit },
+  { href: "/rectification", label: "Ректифікація", icon: TimerReset },
   { href: "/consultations", label: "Консультації", icon: FileText },
   { href: "/knowledge", label: "Спостереження", icon: NotebookPen },
   { href: "/astro-events", label: "Астроподії", icon: CalendarDays }
@@ -59,7 +60,7 @@ export function ZoriaShell({ children }: { children: ReactNode }) {
             const beta = ["/knowledge", "/astro-events", "/admin/astrologers", "/admin/observations"].includes(href);
             return <Link key={href} href={href} title={`${label}${beta ? " · Beta" : ""}`} aria-label={`${label}${beta ? " · Beta" : ""}`} aria-current={active ? "page" : undefined}
               className={cn("flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-transparent px-2 py-3 text-xs transition-colors hover:bg-secondary sm:flex-row sm:gap-2 lg:flex-col lg:px-1 lg:text-sm min-[1440px]:flex-row min-[1440px]:justify-start min-[1440px]:px-3", active ? "border-primary/30 bg-primary/10 text-primary" : "text-muted-foreground")}>
-              <Icon aria-hidden="true" className="size-4 shrink-0" /><span className={cn("min-w-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-1 min-[1440px]:justify-start", beta || href === "/clients" ? "flex" : "flex lg:hidden min-[1440px]:flex")}><span className="min-w-0 break-words lg:hidden min-[1440px]:block">{label}</span>{beta ? <BetaBadge /> : null}{href === "/clients" ? <NewBadge /> : null}</span>
+              <Icon aria-hidden="true" className="size-4 shrink-0" /><span className={cn("min-w-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-1 min-[1440px]:justify-start", beta || ["/clients", "/rectification"].includes(href) ? "flex" : "flex lg:hidden min-[1440px]:flex")}><span className="min-w-0 break-words lg:hidden min-[1440px]:block">{label}</span>{beta ? <BetaBadge /> : null}{["/clients", "/rectification"].includes(href) ? <NewBadge /> : null}</span>
             </Link>;
           })}
         </nav>
