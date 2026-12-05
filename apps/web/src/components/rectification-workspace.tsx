@@ -61,9 +61,13 @@ export function RectificationWorkspace() {
       const detail = await getBirthProfile(id, localStorage.getItem(AUTH_TOKEN_STORAGE_KEY));
       if (request !== generation.current) return;
       const p = detail.profile, settings = detail.latestCalculation?.result.settings;
+      const zodiac = settings?.zodiac ?? "tropical";
+      if (zodiac !== "tropical" && zodiac !== "sidereal") {
+        throw new Error("Непідтримуваний тип зодіаку в збереженій карті.");
+      }
       setNatal({ birthDate: p.birthDate, birthTime: p.birthTime ?? "12:00:00", birthTimeKnown: p.birthTimeKnown,
         latitude: p.latitude, longitude: p.longitude, timezone: p.timezone,
-        houseSystem: settings?.houseSystem ?? "koch", zodiac: settings?.zodiac ?? "tropical",
+        houseSystem: settings?.houseSystem ?? "koch", zodiac,
         pointOrbs: settings?.pointOrbs, calculationRules: settings?.calculationRules, visiblePointKeys: settings?.visiblePointKeys });
       setPlace({ name: p.birthplaceName, latitude: p.latitude, longitude: p.longitude, timezone: p.timezone });
     } catch (reason) { if (request === generation.current) setError(reason instanceof Error ? reason.message : "Не вдалося відкрити карту."); }
