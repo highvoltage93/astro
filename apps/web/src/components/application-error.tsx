@@ -28,8 +28,8 @@ function redactDiagnostic(value: string): string {
 
 const buttonStyle: CSSProperties = {
   display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8,
-  padding: "10px 14px", minHeight: 44, border: "1px solid #64766e", borderRadius: 6,
-  background: "#203b31", color: "#f3f5f4", cursor: "pointer", font: "inherit",
+  padding: "10px 14px", minHeight: 44, border: "1px solid var(--error-border, #64766e)", borderRadius: 6,
+  background: "var(--error-button, #203b31)", color: "var(--error-foreground, #f3f5f4)", cursor: "pointer", font: "inherit",
   textDecoration: "none", whiteSpace: "normal"
 };
 
@@ -65,12 +65,12 @@ export function ApplicationError({ error, reset }: ApplicationErrorProps) {
   };
 
   return (
-    <main style={{ padding: "32px 16px", width: "100%", boxSizing: "border-box", color: "#f3f5f4", fontFamily: "system-ui, sans-serif", lineHeight: 1.5 }}>
+    <main style={{ padding: "32px 16px", width: "100%", boxSizing: "border-box", color: "var(--error-foreground, #f3f5f4)", fontFamily: "system-ui, sans-serif", lineHeight: 1.5 }}>
       <section aria-labelledby="application-error-title" style={{ maxWidth: 900, margin: "0 auto", minWidth: 0 }}>
-        <AlertTriangle size={28} color="#efbf65" aria-hidden="true" />
+        <AlertTriangle size={28} color="var(--error-accent, #efbf65)" aria-hidden="true" />
         <h1 id="application-error-title" style={{ fontSize: 24, margin: "12px 0" }}>Не вдалося відобразити сторінку</h1>
         <p>Скопіюйте діагностику та надішліть адміністратору разом з описом останньої дії.</p>
-        <p style={{ overflowWrap: "anywhere", color: "#efbf65" }} role="alert">{redactDiagnostic(error.message || "Невідома помилка")}</p>
+        <p style={{ overflowWrap: "anywhere", color: "var(--error-accent, #efbf65)" }} role="alert">{redactDiagnostic(error.message || "Невідома помилка")}</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: "20px 0" }}>
           <button type="button" style={buttonStyle} onClick={() => void copyDiagnostic()}><Copy size={18} aria-hidden="true" />Копіювати діагностику</button>
           <button type="button" style={buttonStyle} onClick={reset}><RefreshCw size={18} aria-hidden="true" />Спробувати ще раз</button>
@@ -79,7 +79,7 @@ export function ApplicationError({ error, reset }: ApplicationErrorProps) {
         <p role="status" style={{ minHeight: 24 }}>{copyStatus}</p>
         <details open>
           <summary style={{ cursor: "pointer", padding: "8px 0" }}>Технічна діагностика</summary>
-          <pre style={{ background: "#101c17", border: "1px solid #64766e", borderRadius: 6, padding: 16, fontSize: 13, whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: "55vh", overflow: "auto" }}>{diagnostic}</pre>
+          <pre style={{ background: "var(--error-surface, #101c17)", border: "1px solid var(--error-border, #64766e)", borderRadius: 6, padding: 16, fontSize: 13, whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: "55vh", overflow: "auto" }}>{diagnostic}</pre>
         </details>
       </section>
     </main>

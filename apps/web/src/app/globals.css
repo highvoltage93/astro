@@ -108,6 +108,45 @@
     @apply border-border;
   }
 
+  :root.light {
+    color-scheme: light;
+    --background: 204 33% 97%;
+    --foreground: 175 15% 15%;
+    --card: 0 0% 100%;
+    --popover: 0 0% 100%;
+    --primary: 176 49% 28%;
+    --primary-hover: 176 49% 23%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 194 28% 93%;
+    --muted: 200 20% 93%;
+    --muted-foreground: 185 12% 36%;
+    --accent: 169 25% 91%;
+    --accent-foreground: 176 49% 23%;
+    --destructive: 4 62% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 190 16% 77%;
+    --sidebar: #F7FAFC;
+    --surface-panel-opacity: 0.88;
+    --surface-raised-opacity: 0.85;
+    --surface-overlay-opacity: 1;
+    --astro-teal: 187 58% 30%;
+    --astro-coral: 4 62% 40%;
+    --astro-violet: 270 32% 42%;
+    --astro-amber: 36 50% 35%;
+    --aspect-harmonious: #286878;
+    --aspect-tense: #A93732;
+    --error-foreground: #202B2A;
+    --error-accent: #87632D;
+    --error-border: #BCC9CC;
+    --error-button: #E7F0ED;
+    --error-surface: #FFFFFF;
+  }
+
+  :root.light body {
+    background-image: linear-gradient(125deg, #EAF3F8 0%, #FFFFFF 45%, #F7EFF3 100%);
+    background-attachment: fixed;
+  }
+
   html {
     min-width: 320px;
     background: hsl(var(--background));
@@ -157,6 +196,12 @@
 
   .zoria-brand { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
   .zoria-sidebar { background: rgb(8 35 28 / 78%); }
+  .light .zoria-shell-background,
+  .light .auth-cosmos {
+    background-image: linear-gradient(125deg, #EAF3F8 0%, #FFFFFF 45%, #F7EFF3 100%);
+  }
+  .light .zoria-sidebar { background: rgb(247 250 252 / 92%); }
+  .light .auth-stars { display: none; }
   .zoria-card { border-radius: var(--radius-card); }
   .zoria-chart {
     color-scheme: light;
@@ -168,6 +213,10 @@
     --astro-teal: 176 45% 30%;
     --astro-violet: 270 28% 42%;
     --astro-amber: 37 45% 42%;
+    /* Chart colors remain identical in both interface themes. */
+    --aspect-harmonious: #79AFC0;
+    --aspect-tense: #CB7770;
+    --astro-coral: 4.6 46.7% 61.8%;
   }
   .zoria-chart text { font-family: Arial, "Segoe UI Symbol", sans-serif; }
 

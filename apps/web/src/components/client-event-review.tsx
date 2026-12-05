@@ -56,7 +56,7 @@ export function ClientEventReview({ clientId, eventId, eventRevision, forecastId
     <h4 className="flex flex-wrap items-center gap-2 font-semibold">Ваш висновок<NewBadge /></h4>
     {loading ? <p role="status">Завантаження висновку…</p> : <>
       {review ? <p className="text-xs text-muted-foreground">Збережено: {new Date(review.updatedAt).toLocaleString("uk-UA", { timeZone: "Europe/Kyiv" })} (Київ). Проміжок: ±{review.windowDays} дн., {review.timezone}.</p> : null}
-      {review && review.eventRevision !== eventRevision ? <p role="status" className="text-sm text-amber-300">Подію змінено після цього висновку. Перегляньте оцінку перед повторним збереженням.</p> : null}
+      {review && review.eventRevision !== eventRevision ? <p role="status" className="text-sm text-amber-800 dark:text-amber-300">Подію змінено після цього висновку. Перегляньте оцінку перед повторним збереженням.</p> : null}
       <div className="space-y-2"><Label htmlFor="review-verdict">Оцінка зіставлення</Label><Select value={verdict} disabled={busy} onValueChange={(value: Verdict) => setVerdict(value)}><SelectTrigger id="review-verdict"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(labels).map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent></Select></div>
       <div className="space-y-2"><Label htmlFor="review-notes">Приватний коментар</Label><textarea id="review-notes" rows={5} maxLength={20000} disabled={busy} value={notes} onChange={(event) => setNotes(event.target.value)} className="w-full rounded-md border border-input bg-background p-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" /></div>
     </>}

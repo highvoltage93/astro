@@ -12,6 +12,7 @@ import { LegalLinks } from "./legal-links";
 import { BetaBadge } from "./ui/beta-badge";
 import { NewBadge } from "./ui/new-badge";
 import { MembershipAccess } from "./membership-access";
+import { ThemeToggle } from "./theme-toggle";
 
 const navigation = [
   { href: "/", label: "Дешборд", icon: LayoutDashboard },
@@ -53,6 +54,7 @@ export function ZoriaShell({ children }: { children: ReactNode }) {
           <Orbit aria-hidden="true" className="size-7 shrink-0 text-primary" />
           <span className="min-w-0 lg:hidden min-[1440px]:block"><span className="zoria-brand block text-[28px] leading-none text-primary">ZORIA</span><span className="mt-1 block text-[10px] text-muted-foreground">ASTROPROCESSOR</span></span>
         </Link>
+        {isAdmin ? <ThemeToggle /> : null}
         </header>
         <nav aria-label="Головна навігація" className="grid grid-cols-2 gap-1 px-2 pb-2 sm:grid-cols-3 lg:grid-cols-1 lg:gap-2 lg:px-3">
           {items.map(({ href, label, icon: Icon }) => {

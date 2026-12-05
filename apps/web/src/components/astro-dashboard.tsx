@@ -630,7 +630,7 @@ function DashboardAccountMenu({
             </Badge>
           </div>
           <Separator className="my-1" />
-          <AccountMenuLinks />
+          <AccountMenuLinks isAdmin={authUser?.role === "ADMIN"} />
           <button
             className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             role="menuitem" type="button" onClick={onOpenSavedForecasts}
