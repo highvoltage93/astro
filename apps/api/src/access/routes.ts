@@ -17,8 +17,8 @@ export async function registerAccessRoutes(app: FastifyInstance) {
     const actor = await getOptionalAuthUser(request);
     if (!actor) return reply.code(401).send({ message: "Увійдіть до акаунта." });
     const user = await prisma.user.findUnique({ where: { id: actor.id }, select: {
-      id: true, username: true, email: true, role: true, createdAt: true, lastLoginAt: true,
-      _count: { select: { birthProfiles: true, savedForecasts: true, consultations: true } }
+      id: true, username: true, email: true, role: true, createdAt: true, lastLoginAt: true, lastActiveAt: true,
+      _count: { select: { birthProfiles: true, savedForecasts: true, consultations: true, knowledgeNotes: true } }
     } });
     if (!user) return reply.code(401).send({ message: "Сесія завершилась." });
     const grants = await prisma.accessGrant.findMany({ where: { userId: actor.id, revokedAt: null, endsAt: { gt: new Date() } } });

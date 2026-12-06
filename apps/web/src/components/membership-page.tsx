@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Check, CircleUserRound, Crown, LoaderCircle, Ref
 import { Button } from "@/components/ui/button";
 import { Account, MembershipError, accessEndDate, accessTimeLeft, membershipDate, membershipRequest, planNames } from "@/lib/membership";
 import styles from "@/app/plans/membership.module.css";
+import { ProfileStatistics } from "./profile-statistics";
 
 export function MembershipPage({ profile = false }: { profile?: boolean }) {
   const router = useRouter();
@@ -83,15 +84,13 @@ export function MembershipPage({ profile = false }: { profile?: boolean }) {
           <section className="border-b border-border pb-6">
             <h2 className="mb-5 text-xl font-semibold">Профіль</h2>
             <dl className="grid gap-5 sm:grid-cols-2">
-              {[ ["Email", account.user.email], ["Роль", account.user.role === "ADMIN" ? "Адміністратор" : account.user.role === "CONSULTANT" ? "Консультант" : "Користувач"],
-                ["Дата реєстрації", membershipDate(account.user.createdAt)], ["Останній вхід", account.user.lastLoginAt ? membershipDate(account.user.lastLoginAt) : "Ще немає даних"] ].map(([label, value]) =>
+              {[ ["Username", account.user.username], ["Email", account.user.email], ["Роль", account.user.role === "ADMIN" ? "Адміністратор" : account.user.role === "CONSULTANT" ? "Консультант" : "Користувач"],
+                ["Дата реєстрації", membershipDate(account.user.createdAt)], ["Останній вхід", account.user.lastLoginAt ? membershipDate(account.user.lastLoginAt) : "Ще немає даних"],
+                ["Остання активність", account.user.lastActiveAt ? membershipDate(account.user.lastActiveAt) : "Ще немає даних"] ].map(([label, value]) =>
                 <div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 break-words font-medium">{value}</dd></div>)}
             </dl>
           </section>
-          <section><h2 className="mb-5 text-xl font-semibold">Ваші матеріали</h2><dl className="grid grid-cols-3 gap-3">
-            {[["Карти", account.user._count.birthProfiles], ["Прогнози", account.user._count.savedForecasts], ["Консультації", account.user._count.consultations]].map(([label, value]) =>
-              <div key={label} className="border-l border-border pl-3"><dt className="break-words text-sm text-muted-foreground">{label}</dt><dd className="mt-2 text-2xl font-semibold">{value}</dd></div>)}
-          </dl></section>
+          <ProfileStatistics counts={account.user._count} />
           <Button asChild><Link href="/plans"><Crown />Підписка</Link></Button>
         </> : <>
           <section aria-label="Trial та місячна підписка" className="grid items-stretch gap-4 md:grid-cols-2">

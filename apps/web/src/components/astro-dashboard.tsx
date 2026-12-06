@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { AccountMenuLinks } from "./account-menu-links";
 import type { FormEvent, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -350,7 +349,6 @@ export function AstroDashboard() {
           </div>
           <DashboardAccountMenu
             isOpen={isUserMenuOpen}
-            status={authStatus}
             user={authUser}
             onLogout={logout}
             onOpenChange={setIsUserMenuOpen}
@@ -578,14 +576,12 @@ export function AstroDashboard() {
 
 function DashboardAccountMenu({
   isOpen,
-  status,
   user,
   onLogout,
   onOpenChange,
   onOpenSavedForecasts
 }: {
   isOpen: boolean;
-  status: "idle" | "loading" | "ready" | "error";
   user: AuthUser;
   onLogout: () => void;
   onOpenChange: (isOpen: boolean) => void;
@@ -625,9 +621,6 @@ function DashboardAccountMenu({
           <div className="px-3 py-2">
             <p className="truncate text-sm font-medium">{user.username}</p>
             <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-            <Badge className="mt-2" variant="secondary">
-              {status === "loading" ? "Сесія перевіряється" : "Залогінено"}
-            </Badge>
           </div>
           <Separator className="my-1" />
           <AccountMenuLinks isAdmin={user.role === "ADMIN"} onOpenSavedForecasts={onOpenSavedForecasts} />

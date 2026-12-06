@@ -1802,7 +1802,6 @@ export function AstroWorkbench() {
             </Button>
             <HeaderAccountMenu
               isOpen={isUserMenuOpen}
-              status={authStatus}
               user={authUser}
               onLogout={logout}
               onOpenChange={setIsUserMenuOpen}
@@ -2087,7 +2086,6 @@ function WorkspaceTabList({
 
 function HeaderAccountMenu({
   isOpen,
-  status,
   user,
   onLogout,
   onOpenChange,
@@ -2095,7 +2093,6 @@ function HeaderAccountMenu({
   onOpenSavedForecasts
 }: {
   isOpen: boolean;
-  status: "idle" | "loading" | "ready" | "error";
   user: AuthUser;
   onLogout: () => Promise<void>;
   onOpenChange: (isOpen: boolean) => void;
@@ -2136,9 +2133,6 @@ function HeaderAccountMenu({
           <div className="px-3 py-2">
             <p className="truncate text-sm font-medium">{user.username}</p>
             <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-            <Badge className="mt-2" variant="secondary">
-              {status === "loading" ? "Сесія перевіряється" : "Залогінено"}
-            </Badge>
           </div>
           <Separator className="my-1" />
           <AccountMenuLinks isAdmin={user.role === "ADMIN"} onOpenSavedForecasts={onOpenSavedForecasts} />

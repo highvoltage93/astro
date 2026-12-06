@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { DateTime } from "luxon";
 import { Calculator, CalendarDays } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { getBirthProfile, listBirthProfiles, requestProgressionCalendar, requestRectification } from "@/lib/api";
+import { requestProgressionCalendar, requestRectification } from "@/lib/api";
 import type { RectificationResult } from "@/lib/api";
-import type { NatalPreviewPayload, SavedBirthProfile, SecondaryProgressionResult } from "@/lib/chart-types";
+import type { NatalPreviewPayload, SecondaryProgressionResult } from "@/lib/chart-types";
+import { newCalculationRules } from "@/lib/calculation-profiles";
 import { AUTH_TOKEN_STORAGE_KEY } from "@/lib/auth-storage";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -24,9 +25,12 @@ const selectClass = "h-11 w-full min-w-0 rounded-md border bg-background px-3 te
 export function RectificationWorkspace() {
   const router = useRouter();
   const { canWork } = useMembershipAccess();
-  const [profiles, setProfiles] = useState<SavedBirthProfile[]>([]);
-  const [profileId, setProfileId] = useState("");
-  const [natal, setNatal] = useState<NatalPreviewPayload | null>(null);
+  const [natal, setNatal] = useState<NatalPreviewPayload>(() => ({
+    birthDate: "", birthTime: "", birthTimeKnown: true, latitude: 0, longitude: 0,
+    timezone: "Europe/Kyiv", houseSystem: "koch", zodiac: "tropical", calculationRules: newCalculationRules()
+  }));
+  const [birthplaceName, setBirthplaceName] = useState("");
+  const [pendingBirthplace, setPendingBirthplace] = useState(false);
   const [sex, setSex] = useState<"female" | "male">("female");
   const [method, setMethod] = useState<"vronsky" | "planets">("planets");
   const [eventDate, setEventDate] = useState("");
@@ -37,44 +41,26 @@ export function RectificationWorkspace() {
   const [result, setResult] = useState<RectificationResult | null>(null);
   const [selected, setSelected] = useState("");
   const [calendar, setCalendar] = useState<SecondaryProgressionResult | null>(null);
-  const [busy, setBusy] = useState<"profiles" | "profile" | "candidates" | "calendar" | null>("profiles");
+  const [busy, setBusy] = useState<"candidates" | "calendar" | null>(null);
   const [error, setError] = useState("");
   const generation = useRef(0);
 
   useEffect(() => {
     const token = localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
     if (!token) { router.replace("/login"); return; }
-    let active = true;
     setFromDate(DateTime.now().setZone("Europe/Kyiv").toISODate()!);
-    void listBirthProfiles(token).then(response => { if (active) setProfiles(response.profiles); })
-      .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Не вдалося завантажити карти."); })
-      .finally(() => { if (active) setBusy(null); });
-    return () => { active = false; generation.current++; };
+    return () => { generation.current++; };
   }, [router]);
 
   const invalidate = () => { generation.current++; setResult(null); setSelected(""); setCalendar(null); setError(""); };
-  const chooseProfile = async (id: string) => {
-    invalidate(); setProfileId(id); setNatal(null);
-    if (!id) return;
-    const request = generation.current; setBusy("profile");
-    try {
-      const detail = await getBirthProfile(id, localStorage.getItem(AUTH_TOKEN_STORAGE_KEY));
-      if (request !== generation.current) return;
-      const p = detail.profile, settings = detail.latestCalculation?.result.settings;
-      const zodiac = settings?.zodiac ?? "tropical";
-      if (zodiac !== "tropical" && zodiac !== "sidereal") {
-        throw new Error("Непідтримуваний тип зодіаку в збереженій карті.");
-      }
-      setNatal({ birthDate: p.birthDate, birthTime: p.birthTime ?? "12:00:00", birthTimeKnown: p.birthTimeKnown,
-        latitude: p.latitude, longitude: p.longitude, timezone: p.timezone,
-        houseSystem: settings?.houseSystem ?? "koch", zodiac,
-        pointOrbs: settings?.pointOrbs, calculationRules: settings?.calculationRules, visiblePointKeys: settings?.visiblePointKeys });
-      setPlace({ name: p.birthplaceName, latitude: p.latitude, longitude: p.longitude, timezone: p.timezone });
-    } catch (reason) { if (request === generation.current) setError(reason instanceof Error ? reason.message : "Не вдалося відкрити карту."); }
-    finally { if (request === generation.current) setBusy(null); }
+  const updateNatal = (patch: Partial<NatalPreviewPayload>) => {
+    invalidate(); setNatal(current => ({ ...current, ...patch }));
   };
+  const birthMoment = natal.birthDate && natal.birthTime ? DateTime.fromISO(`${natal.birthDate}T${natal.birthTime}`, { zone: natal.timezone }) : null;
+  const eventMoment = eventDate && eventTime ? DateTime.fromISO(`${eventDate}T${eventTime}`, { zone: place.timezone }) : null;
+  const inputsReady = !!birthMoment?.isValid && !!eventMoment?.isValid && !!birthplaceName && !!place.name && !pendingBirthplace && !pendingPlace;
   const calculate = async () => {
-    if (!natal || busy || !canWork) return;
+    if (!inputsReady || busy || !canWork) return;
     invalidate(); const request = generation.current; setBusy("candidates");
     try {
       const next = await requestRectification({ natal, sex, event: { date: eventDate, time: eventTime,
@@ -86,7 +72,7 @@ export function RectificationWorkspace() {
   };
   const candidate = result?.candidates.find(item => item.planet === selected);
   const calculateCalendar = async () => {
-    if (!natal || !candidate || busy || !canWork) return;
+    if (!inputsReady || !candidate || busy || !canWork) return;
     // The existing non-relocated progression calendar uses Europe/Kyiv.
     const start = DateTime.fromISO(fromDate, { zone: "Europe/Kyiv" }).startOf("day");
     if (!start.isValid) { setError("Перевірте дату початку прогнозу."); return; }
@@ -104,11 +90,23 @@ export function RectificationWorkspace() {
   return <main className="mx-auto w-full max-w-[1500px] space-y-6 p-4 sm:p-6">
     <header className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-semibold">Ректифікація</h1><NewBadge /><span className="text-sm text-muted-foreground">Попередня версія</span></header>
     <fieldset disabled={busy !== null} className="min-w-0 space-y-4 border-b pb-6 disabled:opacity-70">
-      <label className="block space-y-2"><span>Натальна карта</span><select className={selectClass} value={profileId} onChange={e => void chooseProfile(e.target.value)}>
-        <option value="">Оберіть карту</option>{profiles.map(p => <option key={p.id} value={p.id}>{p.displayName} · {p.birthDate} · {p.birthTime ?? "час невідомий"}</option>)}
-      </select></label>
-      {!profiles.length && !busy ? <p className="text-sm text-muted-foreground">Збережених карт немає. Створіть карту на дешборді.</p> : null}
-      {natal ? <p className="text-sm text-muted-foreground">Початковий час: {natal.birthTime} · {natal.timezone} · {natal.houseSystem}</p> : null}
+      <h2 className="text-lg font-semibold">Дані народження</h2>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="space-y-2"><span>Дата народження</span><BirthDateInput value={natal.birthDate} onValueChange={birthDate => updateNatal({ birthDate })} /></div>
+        <div className="space-y-2"><span>Приблизний час народження</span><BirthTimeInput value={natal.birthTime} onValueChange={birthTime => updateNatal({ birthTime })} /></div>
+        <label className="space-y-2"><span>Часовий пояс народження</span><Input value={natal.timezone} onChange={e => updateNatal({ timezone: e.target.value })} placeholder="Europe/Kyiv або UTC+3" /></label>
+        <div className="space-y-2 sm:col-span-2"><div className="flex items-center gap-2">Місто народження<CitySearchHelp /></div>
+          <ReturnPlaceSearch name={birthplaceName} label="Місто народження" onPendingChange={setPendingBirthplace} onSelect={p => {
+            setBirthplaceName(p.displayName);
+            updateNatal({ latitude: p.latitude, longitude: p.longitude, timezone: p.timezone ?? "" });
+          }} />
+        </div>
+        <label className="space-y-2"><span>Система домів</span><select className={selectClass} value={natal.houseSystem} onChange={e => updateNatal({ houseSystem: e.target.value })}>
+          <option value="koch">Кох</option><option value="placidus">Плацидус</option><option value="whole-sign">Цілознакова</option>
+          <option value="equal">Рівнодомна</option><option value="campanus">Кампанус</option><option value="regiomontanus">Регіомонтан</option><option value="porphyry">Порфирій</option>
+        </select></label>
+      </div>
+      <h2 className="border-t pt-4 text-lg font-semibold">Подія</h2>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Метод ректифікації">
         {(["planets", "vronsky"] as const).map(value => <Button key={value} type="button" variant={method === value ? "default" : "outline"} aria-pressed={method === value} onClick={() => { setMethod(value); setCalendar(null); setSelected(result ? value === "vronsky" ? result.vronskyPlanet : result.candidates[0]?.planet ?? "" : ""); }}>{value === "vronsky" ? "Вронський · перший шлюб" : "Сигніфікатори події"}</Button>)}
       </div>
@@ -117,17 +115,17 @@ export function RectificationWorkspace() {
         <div className="space-y-2"><span>Дата події</span><BirthDateInput value={eventDate} onValueChange={value => { invalidate(); setEventDate(value); }} /></div>
         <div className="space-y-2"><span>Час події</span><BirthTimeInput value={eventTime} onValueChange={value => { invalidate(); setEventTime(value); }} /></div>
         <div className="space-y-2 sm:col-span-2"><div className="flex items-center gap-2">Місто події<CitySearchHelp /></div>
-          <ReturnPlaceSearch key={profileId} name={place.name} label="Місто події" onPendingChange={setPendingPlace} onSelect={p => { invalidate(); setPlace({ name: p.displayName, latitude: p.latitude, longitude: p.longitude, timezone: p.timezone ?? "" }); }} />
+          <ReturnPlaceSearch name={place.name} label="Місто події" onPendingChange={setPendingPlace} onSelect={p => { invalidate(); setPlace({ name: p.displayName, latitude: p.latitude, longitude: p.longitude, timezone: p.timezone ?? "" }); }} />
         </div>
         <label className="space-y-2"><span>Часовий пояс події</span><Input value={place.timezone} onChange={e => { invalidate(); setPlace({ ...place, timezone: e.target.value }); }} placeholder="Europe/Kyiv або UTC+3" /></label>
       </div>
-      <Button disabled={!canWork || !natal?.birthTimeKnown || !eventDate || !eventTime || !place.name || !place.timezone || pendingPlace || !!busy} onClick={() => void calculate()}><Calculator className="size-4" />Розрахувати час</Button>
+      <Button disabled={!canWork || !inputsReady || !!busy} onClick={() => void calculate()}><Calculator className="size-4" />Розрахувати час</Button>
     </fieldset>
-    {pendingPlace ? <p className="text-sm text-muted-foreground">Оберіть місто зі списку.</p> : null}
+    {pendingPlace || pendingBirthplace ? <p className="text-sm text-muted-foreground">Оберіть місто зі списку.</p> : null}
     {busy ? <p role="status">{busy === "calendar" ? "Розраховую календар на рік…" : "Завантаження…"}</p> : null}
     {error ? <p role="alert" className="text-destructive">{error}</p> : null}
-    {result && !pendingPlace ? <section className="space-y-4">
-      <p className="text-sm text-muted-foreground">Попередній перегляд. Збережена натальна карта не змінюється. Час події: {DateTime.fromISO(result.eventDateTime, { setZone: true }).toFormat("dd.MM.yyyy HH:mm:ss ZZ")}.</p>
+    {result && inputsReady ? <section className="space-y-4">
+      <p className="text-sm text-muted-foreground">Попередній перегляд без збереження карти. Початковий час: {natal.birthTime} · {natal.timezone}. Час події: {DateTime.fromISO(result.eventDateTime, { setZone: true }).toFormat("dd.MM.yyyy HH:mm:ss ZZ")}.</p>
       <fieldset disabled={!!busy} className="min-w-0"><legend className="mb-3 font-semibold">Кандидати часу · {natal?.timezone}</legend>
         <div className="divide-y border-y">{rows.map(row => <label key={row.planet} className="grid min-h-12 cursor-pointer grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-3 px-2 py-3 hover:bg-secondary">
           <input type="radio" name="rectification-candidate" value={row.planet} checked={selected === row.planet} onChange={() => { setSelected(row.planet); setCalendar(null); setError(""); }} className="size-4 accent-primary" />

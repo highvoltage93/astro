@@ -2,8 +2,8 @@ import { AUTH_TOKEN_STORAGE_KEY } from "./auth-storage";
 
 export type AccessSummary = { plan: "FREE" | "TRIAL" | "PRO"; endsAt: string | null; administrator: boolean;
   mode: "preview" | "enforced"; canWork: boolean; proposed: Record<string, boolean> };
-export type Account = { user: { id: string; username: string; email: string; role: string; createdAt: string; lastLoginAt: string | null;
-  _count: { birthProfiles: number; savedForecasts: number; consultations: number } };
+export type Account = { user: { id: string; username: string; email: string; role: string; createdAt: string; lastLoginAt: string | null; lastActiveAt?: string | null;
+  _count: { birthProfiles: number; savedForecasts: number; consultations: number; knowledgeNotes?: number } };
   access: AccessSummary; trialDays: number; trialEnabled: boolean };
 export type AccessSettings = { trialEnabled: boolean; trialDays: number; revision: number;
   enforcementEnabled: boolean; transitionDays: number; launchedAt: string | null };
