@@ -87,7 +87,7 @@ export function RectificationWorkspace() {
   };
   const rows = result?.candidates.filter(item => method === "planets" || item.planet === result.vronskyPlanet) ?? [];
 
-  return <main className="mx-auto w-full max-w-[1500px] space-y-6 p-4 sm:p-6">
+  return <main className="w-full space-y-6 p-4 sm:p-6">
     <header className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-semibold">Ректифікація</h1><NewBadge /><span className="text-sm text-muted-foreground">Попередня версія</span></header>
     <fieldset disabled={busy !== null} className="min-w-0 space-y-4 border-b pb-6 disabled:opacity-70">
       <h2 className="text-lg font-semibold">Дані народження</h2>

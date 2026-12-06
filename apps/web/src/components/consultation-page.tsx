@@ -33,7 +33,7 @@ export function ConsultationPage({ id }: { id?: string }) {
     return () => { active = false; };
   }, [id, retry, router]);
   return <main className="app-shell-background min-h-screen px-3 py-5 sm:px-6">
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="w-full space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Консультація</h1>
         <Button asChild variant="secondary"><Link href="/"><ArrowLeft />Дешборд</Link></Button>

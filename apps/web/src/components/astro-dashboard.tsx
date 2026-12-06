@@ -341,7 +341,7 @@ export function AstroDashboard() {
 
   return (
     <main className="app-shell-background min-h-screen overflow-x-hidden px-3 py-3 text-foreground sm:px-6 sm:py-5 lg:px-8">
-      <div className="mx-auto max-w-[1480px] space-y-4 sm:space-y-5">
+      <div className="w-full space-y-4 sm:space-y-5">
         <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1">
             <p className="text-xs font-semibold uppercase text-primary">ZORIA ASTROPROCESSOR</p>

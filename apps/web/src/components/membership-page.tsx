@@ -42,7 +42,7 @@ export function MembershipPage({ profile = false }: { profile?: boolean }) {
   }, [profile, revision, router]);
 
   return <main className={`${styles.surface} px-4 py-6 sm:px-8 sm:py-10`}>
-    <div className="mx-auto max-w-6xl space-y-8">
+    <div className="w-full space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
         <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm"><ArrowLeft className="size-4" />Дешборд</Link>
         <Link href={profile ? "/plans" : "/profile"} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium">

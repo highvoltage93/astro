@@ -176,7 +176,7 @@ export function KnowledgeNotesPage({ source, noteId, seed }: { source?: string; 
   }
 
   return <main className="app-shell-background min-h-screen px-3 py-5 sm:px-6">
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="w-full space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm text-muted-foreground">Особиста база знань</p><h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold">Мої спостереження<BetaBadge /></h1></div>
         <Button disabled={busy} onClick={() => { if (canLeave()) create(); }}><Plus />Нове спостереження<BetaBadge className="border-primary-foreground/30 bg-none text-inherit" /></Button></header>
       <nav aria-label="Розділи спостережень" className="flex flex-wrap gap-2 border-b pb-3">

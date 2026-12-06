@@ -52,7 +52,7 @@ function AdminList() {
     return () => controller.abort();
   }, [listQuery, revision]);
 
-  return <main className="app-shell-background min-h-screen p-3 sm:p-6"><div className="mx-auto max-w-6xl space-y-5">
+  return <main className="app-shell-background min-h-screen p-3 sm:p-6"><div className="w-full space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div><p className="text-xs text-primary">ZORIA ASTROPROCESSOR</p><h1 className="mt-1 flex items-center gap-2 text-2xl font-semibold"><ShieldCheck />Адміністрування</h1></div>
       <Button variant="outline" disabled={loading} onClick={() => setRevision((value) => value + 1)}><RefreshCw className={loading ? "animate-spin" : ""} />Оновити</Button>

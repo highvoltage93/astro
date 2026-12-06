@@ -84,7 +84,7 @@ export function AdminUserDetails({ userId, backHref }: { userId: string; backHre
     } catch (cause) { handleError(cause); } finally { setSaving(false); }
   }
 
-  return <main className="app-shell-background min-h-screen p-3 sm:p-6"><div className="mx-auto max-w-5xl space-y-6">
+  return <main className="app-shell-background min-h-screen p-3 sm:p-6"><div className="w-full space-y-6">
     <header className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
       <Link href={backHref} className="inline-flex min-h-11 items-center gap-2 text-sm text-primary" onClick={(event) => {
         if (saving || (dirty && !window.confirm("Повернутися до списку без збереження змін?"))) event.preventDefault();

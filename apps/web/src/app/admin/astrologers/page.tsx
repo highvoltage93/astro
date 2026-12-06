@@ -74,7 +74,7 @@ export default function AstrologersPage() {
     setSort(key);
   }
   return <main className="app-shell-background min-h-screen px-3 py-5 sm:px-6">
-    <div className="mx-auto max-w-7xl space-y-5">
+    <div className="w-full space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold"><Trophy className="shrink-0 text-primary" />Топ астрологів<BetaBadge /></h1><p className="mt-1 text-sm text-muted-foreground">Рейтинг активності · доступ лише для адміністратора</p></div>
         <Button variant="outline" disabled={loading} onClick={() => setAttempt((value) => value + 1)}><RefreshCw className={loading ? "animate-spin" : ""} />Оновити</Button>

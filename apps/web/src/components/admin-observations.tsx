@@ -73,7 +73,7 @@ export function AdminObservations({ authorId }: { authorId?: string }) {
     window.addEventListener("focus", focus); window.addEventListener("storage", changed);
     return () => { window.removeEventListener("focus", focus); window.removeEventListener("storage", changed); };
   }, []);
-  return <main className="app-shell-background min-h-screen px-3 py-5 sm:px-6"><div className="mx-auto max-w-6xl space-y-5">
+  return <main className="app-shell-background min-h-screen px-3 py-5 sm:px-6"><div className="w-full space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold">Усі спостереження<BetaBadge /></h1><p className="text-sm text-muted-foreground">Адміністративний перегляд · лише читання</p></div><Button variant="outline" disabled={loading} onClick={() => setAttempt((value) => value + 1)}><RefreshCw />Оновити</Button></header>
     <nav className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link href="/knowledge/library">Публічний каталог</Link></Button>{authorId ? <Button asChild variant="outline"><Link href="/admin/observations">Усі автори</Link></Button> : null}</nav>
     <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); setQuery(search.trim()); setCursor(null); setAttempt((value) => value + 1); }}>

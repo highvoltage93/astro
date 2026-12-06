@@ -47,7 +47,7 @@ export function ClientsPage({ clientId }: { clientId?: string }) {
     return () => controller.abort();
   }, [clientId, query, page, revision]);
 
-  return <main className="app-shell-background min-h-screen p-4 sm:p-6"><div className="mx-auto max-w-5xl space-y-6">
+  return <main className="app-shell-background min-h-screen p-4 sm:p-6"><div className="w-full space-y-6">
     <header className="flex flex-wrap items-center justify-between gap-3 border-b pb-5">
       <h1 className="flex min-w-0 flex-wrap items-center gap-3 text-2xl font-semibold"><Users className="size-6 shrink-0" />{clientId ? clientId === "new" ? "Новий клієнт" : "Картка клієнта" : "Клієнти"}<NewBadge /></h1>
       {!clientId && allowed ? <Button asChild><Link href="/clients/new"><Plus />Додати клієнта</Link></Button> : null}
