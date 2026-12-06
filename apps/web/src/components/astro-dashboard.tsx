@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, ChevronDown, FolderOpen, LockKeyhole, LogOut, MapPin, RefreshCw, Search, UnlockKeyhole } from "lucide-react";
+import { ChevronDown, FolderOpen, LockKeyhole, LogOut, MapPin, RefreshCw, Search, UnlockKeyhole } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AccountMenuLinks } from "./account-menu-links";
 import type { FormEvent, ReactNode } from "react";
@@ -630,14 +630,7 @@ function DashboardAccountMenu({
             </Badge>
           </div>
           <Separator className="my-1" />
-          <AccountMenuLinks isAdmin={user.role === "ADMIN"} />
-          <button
-            className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            role="menuitem" type="button" onClick={onOpenSavedForecasts}
-          >
-            <Archive className="h-4 w-4" />
-            Збережені прогнози
-          </button>
+          <AccountMenuLinks isAdmin={user.role === "ADMIN"} onOpenSavedForecasts={onOpenSavedForecasts} />
           <button
             className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             role="menuitem"

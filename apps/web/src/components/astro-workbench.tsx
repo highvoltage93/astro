@@ -14,7 +14,6 @@ import { CitySearchHelp } from "@/components/city-search-help";
 
 import {
   BookOpenText,
-  Archive,
   Calculator,
   Check,
   Activity,
@@ -2142,7 +2141,7 @@ function HeaderAccountMenu({
             </Badge>
           </div>
           <Separator className="my-1" />
-          <AccountMenuLinks isAdmin={user.role === "ADMIN"} />
+          <AccountMenuLinks isAdmin={user.role === "ADMIN"} onOpenSavedForecasts={onOpenSavedForecasts} />
           <button
             className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             role="menuitem"
@@ -2151,12 +2150,6 @@ function HeaderAccountMenu({
           >
             <FolderOpen className="h-4 w-4 text-primary" />
             Збережені карти
-          </button>
-          <button
-            className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            role="menuitem" type="button" onClick={onOpenSavedForecasts}
-          >
-            <Archive className="h-4 w-4 text-primary" />Збережені прогнози
           </button>
           <button
             className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
