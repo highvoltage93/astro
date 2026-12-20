@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, FolderOpen, LockKeyhole, LogOut, MapPin, RefreshCw, Search, UnlockKeyhole } from "lucide-react";
+import { ChevronDown, Compass, FolderOpen, LockKeyhole, LogOut, MapPin, RefreshCw, Search, UnlockKeyhole } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AccountMenuLinks } from "./account-menu-links";
 import type { FormEvent, ReactNode } from "react";
@@ -12,7 +12,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SavedForecastsCard, SavedForecastsDrawer } from "@/components/forecast-archive";
 import { ConsultationsCard } from "@/components/consultations";
 import { getCurrentUser, listBirthProfiles, listCalculationProfiles, saveBirthProfile, searchPlaces } from "@/lib/api";
@@ -559,14 +558,16 @@ export function AstroDashboard() {
             </CardContent>
           </Card>
 
-          <SavedProfilesDashboardCard
-            error={savedProfilesError}
-            profiles={savedProfiles}
-            status={savedProfilesStatus}
-            onOpen={openSavedProfile}
-            onRefresh={refreshSavedProfiles}
-          />
-          {authToken ? <SavedForecastsCard token={authToken} /> : null}
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,29rem),1fr))] items-start gap-4">
+            <SavedProfilesDashboardCard
+              error={savedProfilesError}
+              profiles={savedProfiles}
+              status={savedProfilesStatus}
+              onOpen={openSavedProfile}
+              onRefresh={refreshSavedProfiles}
+            />
+            {authToken ? <SavedForecastsCard token={authToken} /> : null}
+          </div>
           {authToken ? <ConsultationsCard token={authToken} /> : null}
         </section>
       </div>
@@ -729,12 +730,12 @@ function SavedProfilesDashboardCard({
   onRefresh: () => Promise<void>;
 }) {
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
-        <div className="space-y-1">
-          <CardDescription className="font-semibold uppercase text-primary">Saved charts</CardDescription>
-          <CardTitle>Збережені карти</CardTitle>
-        </div>
+    <Card className="min-w-0">
+      <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
+        <CardTitle className="flex items-center gap-2">
+          <Compass className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          Збережені карти
+        </CardTitle>
         <Button size="icon" variant="secondary" type="button" aria-label="Оновити список" onClick={() => void onRefresh()}>
           <RefreshCw className={cn(status === "loading" && "animate-spin")} />
         </Button>
@@ -755,21 +756,21 @@ function SavedProfilesDashboardCard({
         ) : null}
 
         {profiles.length > 0 ? (
-          <div className="grid gap-2 md:hidden">
+          <div className="divide-y">
             {profiles.map((profile) => (
               <button
-                className="grid min-w-0 gap-3 rounded-lg border bg-background p-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="grid w-full grid-cols-1 gap-2 py-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
                 key={profile.id}
                 type="button"
                 onClick={() => onOpen(profile)}
               >
-                <span className="flex min-w-0 items-center gap-2">
-                  <FolderOpen className="h-4 w-4 shrink-0 text-primary" />
-                  <span className="truncate text-sm font-semibold">{profile.displayName}</span>
-                </span>
-                <span className="grid gap-1 text-xs text-muted-foreground">
+                <span className="grid min-w-0 gap-1 p-1 text-xs text-muted-foreground">
+                  <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
+                    <FolderOpen className="h-4 w-4 shrink-0 text-primary" />
+                    <span className="break-words min-w-0">{profile.displayName}</span>
+                  </span>
                   <span>{profile.birthDate} · {profile.birthTimeKnown ? profile.birthTime : "час невідомий"}</span>
-                  <span className="truncate">{profile.birthplaceName}</span>
+                  <span className="break-words">{profile.birthplaceName}</span>
                   <span>Створено: {formatSavedProfileCreatedAt(profile.createdAt)}</span>
                 </span>
                 <span className="inline-flex min-h-9 items-center justify-center rounded-md bg-secondary px-3 text-sm font-medium text-secondary-foreground">
@@ -777,46 +778,6 @@ function SavedProfilesDashboardCard({
                 </span>
               </button>
             ))}
-          </div>
-        ) : null}
-
-        {profiles.length > 0 ? (
-          <div className="hidden overflow-auto rounded-lg border md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Карта</TableHead>
-                  <TableHead>Дата народження</TableHead>
-                  <TableHead>Місце</TableHead>
-                  <TableHead>Створено</TableHead>
-                  <TableHead className="w-28 text-right">Дія</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {profiles.map((profile) => (
-                  <TableRow key={profile.id}>
-                    <TableCell className="min-w-56 font-medium">
-                      <span className="flex min-w-0 items-center gap-2">
-                        <FolderOpen className="h-4 w-4 shrink-0 text-primary" />
-                        <span className="truncate">{profile.displayName}</span>
-                      </span>
-                    </TableCell>
-                    <TableCell className="min-w-40 text-muted-foreground">
-                      {profile.birthDate} · {profile.birthTimeKnown ? profile.birthTime : "час невідомий"}
-                    </TableCell>
-                    <TableCell className="min-w-64 text-muted-foreground">{profile.birthplaceName}</TableCell>
-                    <TableCell className="min-w-44 text-muted-foreground">
-                      {formatSavedProfileCreatedAt(profile.createdAt)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button size="sm" variant="secondary" type="button" onClick={() => onOpen(profile)}>
-                        Відкрити
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
           </div>
         ) : null}
       </CardContent>
